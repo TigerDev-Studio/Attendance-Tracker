@@ -39,7 +39,7 @@ body:
     id: version
     attributes:
       label: Extension version and browser (if relevant)
-      placeholder: 'Example: extension 1.1.4, Chrome on Windows'
+      placeholder: 'Example: extension 1.1.5, Chrome on Windows'
   - type: checkboxes
     id: public-report
     attributes:
