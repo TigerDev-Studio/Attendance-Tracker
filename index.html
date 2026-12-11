@@ -40,12 +40,13 @@ html{scroll-padding-top:5.6rem}
 <style id="hero-mesh-style">
 main:has(>.hero){width:100%}
 main:has(>.hero)>:not(.hero){width:min(1120px,calc(100% - 2.5rem));margin-inline:auto}
-.hero{isolation:isolate;overflow:hidden;width:100%;margin:0;padding-inline:max(1.25rem,calc((100% - 1120px) / 2));border:0;border-radius:0;background:radial-gradient(ellipse at 88% 5%,#163949 0%,transparent 52%),linear-gradient(125deg,#0a1726 8%,#102838 70%,#12363b 100%);color:#f3fafb}
+.hero{isolation:isolate;overflow:hidden;width:100%;margin:0;min-height:calc(100vh - var(--hero-nav,68px));min-height:calc(100svh - var(--hero-nav,68px));padding-inline:max(1.25rem,calc((100% - 1120px) / 2));border:0;border-radius:0;background:radial-gradient(ellipse at 88% 5%,#163949 0%,transparent 52%),linear-gradient(125deg,#0a1726 8%,#102838 70%,#12363b 100%);color:#f3fafb}
 .hero .lead,.hero .pill{color:#cbdde5}.hero .pill{border-color:#668393;background:#112c3cce}
 .hero .eyebrow{color:#c5f6e4;background:#1d403f}
 .hero .button.primary{background:#a6f0cb;color:#092522;border-color:#a6f0cb}
 .hero .button.primary:hover{background:#c2f8df;color:#092522}
 .hero a:focus-visible{outline-color:#9cddff}
+.hero .preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .preview-grid .demo-shift-close{grid-column:1/-1}
 .hero .preview{background:linear-gradient(135deg,#142b42ee,#153344e8 59%,#17584cf2);box-shadow:0 18px 45px #060e1b68}
 .hero-mesh{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;mask-image:linear-gradient(90deg,#0009 0%,#000 53%)}
 @media(max-width:720px){.hero-mesh{opacity:.55;mask-image:linear-gradient(180deg,#0006 0%,#000 58%)}}
@@ -58,7 +59,7 @@ main:has(>.hero)>:not(.hero){width:min(1120px,calc(100% - 2.5rem));margin-inline
 <section class="hero" aria-labelledby="title">
 <canvas class="hero-mesh" aria-hidden="true"></canvas>
 <div><p class="eyebrow">Chrome extension</p><h1 id="title">Know where your workday stands.</h1><p class="lead">See your attendance, estimated shift close, and progress toward your weekly target in one Chrome side panel.</p><a class="button primary" href="#features">Explore features</a><div class="rail" aria-label="Highlights"><a class="pill" href="#whats-new" aria-label="What’s new in version 1.1.7">v1.1.7</a><span class="pill">Chrome Side Panel</span><span class="pill">Weekly goals</span><span class="pill">Work account SSO</span></div></div>
-<div class="preview" aria-label="Illustrative preview with sample data"><div class="preview-top"><p class="fine">Illustration · Sample data</p><span class="dots" aria-hidden="true">●●●</span></div><h2>Today’s attendance</h2><div class="preview-grid"><div>Time worked<strong>6h 30m</strong></div><div>Shift close estimate<strong>5:30 PM</strong></div></div><strong>This week</strong><div class="meter" aria-hidden="true"><span></span></div><p>32h of 40h target</p></div>
+<div class="preview" aria-label="Illustrative preview with sample data"><div class="preview-top"><p class="fine">Illustration · Sample data</p><span class="dots" aria-hidden="true">●●●</span></div><h2>Today’s attendance</h2><div class="preview-grid"><div>Total worked<strong>6h 30m</strong></div><div>Break time<strong>45m</strong></div><div>Daily target<strong>9h</strong></div><div>Minimum target<strong>6h</strong></div><div class="demo-shift-close">Shift close estimate<strong>5:30 PM</strong></div></div><strong>This week</strong><div class="meter" aria-hidden="true"><span></span></div><p>32h of 40h target</p></div>
 </section>
 <section id="features"><p class="eyebrow">Feature guide</p><h2>From first punch to weekly target</h2><p>Here’s what Attendance Tracker can show, and where to find it.</p><div class="cards feature-grid"><article class="card"><span class="poster" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><p class="eyebrow">01 · Your workday</p><h3>Punches, breaks, and overtime</h3><p>See today’s first IN, latest OUT, and worked time. Open punch details for individual IN/OUT records and breaks. The progress bar shows how far you are toward your daily target and distinguishes time worked beyond it.</p></article>
 <article class="card"><span class="poster" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 3 7-8"/><path d="M16 7h4v4"/></svg></span><p class="eyebrow">02 · Daily planning</p><h3>Minimum Time and Shift Close</h3><p>Set your own daily minimum and daily target. The panel keeps the two estimates separate, so you can see when you are expected to reach each one. These are estimates, not official attendance records.</p></article>
@@ -93,7 +94,8 @@ main:has(>.hero)>:not(.hero){width:min(1120px,calc(100% - 2.5rem));margin-inline
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const N = 44;
   let points = [], w = 0, h = 0, raf = 0, pointer = null;
-  let tx = 0, ty = 0, alpha = 0, last = 0, stamp = 0;
+  let tx = 0, ty = 0, alpha = 0;
+  const nav = document.querySelector('.site-nav-bar');
 
   function line(a, b, color, opacity, width = 1) {
     ctx.strokeStyle = 'rgba(' + color + ',' + opacity + ')';
@@ -115,9 +117,9 @@ main:has(>.hero)>:not(.hero){width:min(1120px,calc(100% - 2.5rem));margin-inline
       }
     }
     if (alpha > .015) {
-      const r = Math.min(182, Math.max(108, w / 5));
+      const r = Math.min(208, Math.max(108, w / 5));
       const glow = ctx.createRadialGradient(tx, ty, 0, tx, ty, r);
-      glow.addColorStop(0, 'rgba(94,246,165,' + alpha * .16 + ')');
+      glow.addColorStop(0, 'rgba(94,246,165,' + alpha * .24 + ')');
       glow.addColorStop(1, 'rgba(36,174,131,0)');
       ctx.fillStyle = glow;
       ctx.fillRect(Math.max(0, tx - r), Math.max(0, ty - r), r * 2, r * 2);
@@ -135,29 +137,25 @@ main:has(>.hero)>:not(.hero){width:min(1120px,calc(100% - 2.5rem));margin-inline
     }
   }
 
-  function frame(t) {
+  function frame() {
     raf = 0;
-    const dt = last ? Math.min(45, t - last) : 16;
-    last = t;
-    const active = pointer && t - stamp < 170;
-    const ease = 1 - Math.exp(-dt / 54);
-    if (active) {
-      tx += (pointer.x - tx) * ease;
-      ty += (pointer.y - ty) * ease;
-    }
-    alpha += ((active ? 1 : 0) - alpha) * ease;
+    alpha = pointer ? 1 : 0;
+    if (pointer) { tx = pointer.x; ty = pointer.y; }
+    canvas.dataset.hover = pointer ? 'on' : 'off';
     draw();
-    if (active || alpha > .015) raf = requestAnimationFrame(frame);
-    else { alpha = 0; last = 0; }
   }
 
   function reset() {
     if (raf) cancelAnimationFrame(raf);
-    raf = 0; alpha = 0; last = 0; pointer = null;
-    draw();
+    raf = 0; pointer = null;
+    frame();
   }
 
   function resize() {
+    if (nav) {
+      const height = Math.ceil(nav.getBoundingClientRect().height) + 'px';
+      if (hero.style.getPropertyValue('--hero-nav') !== height) hero.style.setProperty('--hero-nav', height);
+    }
     const bounds = canvas.getBoundingClientRect();
     w = bounds.width; h = bounds.height;
     if (!w || !h) return;
@@ -172,18 +170,23 @@ main:has(>.hero)>:not(.hero){width:min(1120px,calc(100% - 2.5rem));margin-inline
     reset();
   }
 
-  hero.addEventListener('pointermove', event => {
+  function hover(event) {
     if (!fine.matches || reduce.matches || event.pointerType === 'touch') return;
     const bounds = canvas.getBoundingClientRect();
     pointer = {x:event.clientX - bounds.left, y:event.clientY - bounds.top};
-    stamp = performance.now();
-    if (!raf) { tx = pointer.x; ty = pointer.y; raf = requestAnimationFrame(frame); }
-  }, {passive:true});
-  hero.addEventListener('pointerleave', () => { pointer = null; });
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+  hero.addEventListener('pointerenter', hover, {passive:true});
+  hero.addEventListener('pointermove', hover, {passive:true});
+  hero.addEventListener('pointerleave', reset, {passive:true});
   reduce.addEventListener('change', reset);
   fine.addEventListener('change', reset);
   document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
-  if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(hero);
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(resize);
+    observer.observe(hero);
+    if (nav) observer.observe(nav);
+  }
   else window.addEventListener('resize', resize, {passive:true});
   resize();
 })();
