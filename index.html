@@ -38,7 +38,9 @@ html{scroll-padding-top:5.6rem}
 }
 </style>
 <style id="hero-mesh-style">
-.hero{isolation:isolate;overflow:hidden;margin-block:clamp(.75rem,2vw,1.5rem);padding-inline:clamp(1.15rem,5vw,4rem);border:1px solid #244355;border-radius:clamp(1rem,2.5vw,1.8rem);background:radial-gradient(ellipse at 88% 5%,#163949 0%,transparent 52%),linear-gradient(125deg,#0a1726 8%,#102838 70%,#12363b 100%);color:#f3fafb}
+main:has(>.hero){width:100%}
+main:has(>.hero)>:not(.hero){width:min(1120px,calc(100% - 2.5rem));margin-inline:auto}
+.hero{isolation:isolate;overflow:hidden;width:100%;margin:0;padding-inline:max(1.25rem,calc((100% - 1120px) / 2));border:0;border-radius:0;background:radial-gradient(ellipse at 88% 5%,#163949 0%,transparent 52%),linear-gradient(125deg,#0a1726 8%,#102838 70%,#12363b 100%);color:#f3fafb}
 .hero .lead,.hero .pill{color:#cbdde5}.hero .pill{border-color:#668393;background:#112c3cce}
 .hero .eyebrow{color:#c5f6e4;background:#1d403f}
 .hero .button.primary{background:#a6f0cb;color:#092522;border-color:#a6f0cb}
