@@ -1,0 +1,49 @@
+name: Report an issue or share feedback
+description: Report a bug, request a feature, or suggest an improvement for Photon Attendance Timer.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Photon Attendance Timer. This report will be **public**.
+        Do not include employee IDs, attendance records, credentials, internal links, or unredacted screenshots. For sensitive concerns, use your usual private support channel.
+  - type: dropdown
+    id: report-type
+    attributes:
+      label: What would you like to report?
+      options:
+        - Bug report
+        - Feature request
+        - Suggestion
+        - Other request
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does this apply?
+      options:
+        - Chrome extension
+        - Official website
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Describe the issue or idea
+      description: For a bug, tell us the steps, what happened, and what you expected. For an idea or request, tell us what you want to do and why.
+      placeholder: Use sample values instead of real employee data.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Extension version and browser (if relevant)
+      placeholder: 'Example: extension 1.1.4, Chrome on Windows'
+  - type: checkboxes
+    id: public-report
+    attributes:
+      label: Public report check
+      options:
+        - label: I checked that this report contains no private or workplace data.
+          required: true
