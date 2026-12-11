@@ -1,10 +1,10 @@
 name: Report an issue or share feedback
-description: Report a bug, request a feature, or suggest an improvement for Photon Attendance Timer.
+description: Report a bug, request a feature, or suggest an improvement for Attendance Tracker.
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping improve Photon Attendance Timer. This report will be **public**.
+        Thanks for helping improve Attendance Tracker. This report will be **public**.
         Do not include employee IDs, attendance records, credentials, internal links, or unredacted screenshots. For sensitive concerns, use your usual private support channel.
   - type: dropdown
     id: report-type
