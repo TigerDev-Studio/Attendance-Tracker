@@ -38,6 +38,7 @@ html{scroll-padding-top:5.6rem}
 }
 </style>
 <style id="hero-mesh-style">
+.hero-motion-toggle{position:absolute;z-index:2;right:clamp(.9rem,2.2vw,2rem);bottom:.75rem;padding:.3rem .62rem;border:1px solid #668393;border-radius:1rem;background:#102735;color:#edf8fb;font:600 .75rem/1.5 system-ui,sans-serif;cursor:pointer}.hero-motion-toggle:focus-visible{outline:2px solid #a9e4ff;outline-offset:3px}.hero-motion-toggle[hidden]{display:none}@media(prefers-reduced-motion:reduce){.hero-motion-toggle{display:none}}
 main:has(>.hero){width:100%}
 main:has(>.hero)>:not(.hero){width:min(1120px,calc(100% - 2.5rem));margin-inline:auto}
 .hero{isolation:isolate;overflow:hidden;width:100%;margin:0;min-height:calc(100vh - var(--hero-nav,68px));min-height:calc(100svh - var(--hero-nav,68px));padding-inline:max(1.25rem,calc((100% - 1120px) / 2));border:0;border-radius:0;background:radial-gradient(ellipse at 88% 5%,#163949 0%,transparent 52%),linear-gradient(125deg,#0a1726 8%,#102838 70%,#12363b 100%);color:#f3fafb}
@@ -58,6 +59,7 @@ main:has(>.hero)>:not(.hero){width:min(1120px,calc(100% - 2.5rem));margin-inline
 <main>
 <section class="hero" aria-labelledby="title">
 <canvas class="hero-mesh" aria-hidden="true"></canvas>
+<button class="hero-motion-toggle" type="button" hidden>Pause motion</button>
 <div><p class="eyebrow">Chrome extension</p><h1 id="title">Know where your workday stands.</h1><p class="lead">See your attendance, estimated shift close, and progress toward your weekly target in one Chrome side panel.</p><a class="button primary" href="#features">Explore features</a><div class="rail" aria-label="Highlights"><a class="pill" href="#whats-new" aria-label="What’s new in version 1.1.7">v1.1.7</a><span class="pill">Chrome Side Panel</span><span class="pill">Weekly goals</span><span class="pill">Work account SSO</span></div></div>
 <div class="preview" aria-label="Illustrative preview with sample data"><div class="preview-top"><p class="fine">Illustration · Sample data</p><span class="dots" aria-hidden="true">●●●</span></div><h2>Today’s attendance</h2><div class="preview-grid"><div>Total worked<strong>6h 30m</strong></div><div>Break time<strong>45m</strong></div><div>Daily target<strong>9h</strong></div><div>Minimum target<strong>6h</strong></div><div class="demo-shift-close">Shift close estimate<strong>5:30 PM</strong></div></div><strong>This week</strong><div class="meter" aria-hidden="true"><span></span></div><p>32h of 40h target</p></div>
 </section>
@@ -89,106 +91,144 @@ main:has(>.hero)>:not(.hero){width:min(1120px,calc(100% - 2.5rem));margin-inline
   const canvas = document.querySelector('.hero-mesh');
   const hero = canvas?.parentElement;
   const ctx = canvas?.getContext('2d');
-  if (!hero || !ctx) return;
+  const toggle = hero?.querySelector('.hero-motion-toggle');
+  if (!hero || !ctx || !toggle) return;
+  const nav = document.querySelector('.site-nav-bar');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
-  const N = 44;
-  let points = [], w = 0, h = 0, raf = 0, pointer = null;
-  let tx = 0, ty = 0, alpha = 0;
-  const nav = document.querySelector('.site-nav-bar');
+  const color = node => node.green ? '112,248,162' : '104,207,255';
+  let dots = [], width = 0, height = 0, frameId = 0, elapsed = 0;
+  let visible = true, paused = false, last = 0, pointer = null, lastMotion = 0;
+  let glow = 0, cx = 0, cy = 0;
+  const drift = () => !reduce.matches && !paused && visible && !document.hidden;
 
-  function line(a, b, color, opacity, width = 1) {
-    ctx.strokeStyle = 'rgba(' + color + ',' + opacity + ')';
-    ctx.lineWidth = width;
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
+  function edge(a,b,tint,opacity,stroke=1) {
+    ctx.strokeStyle = 'rgba(' + tint + ',' + opacity + ')';
+    ctx.lineWidth = stroke;
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
   }
-
-  function draw() {
-    ctx.clearRect(0, 0, w, h);
-    const radius = Math.min(148, Math.max(66, w / 8));
-    for (let i = 0; i < points.length; i++) {
-      const a = points[i];
-      for (let j = i + 1; j < points.length; j++) {
-        const b = points[j], distance = Math.hypot(a.x - b.x, a.y - b.y);
-        if (distance < radius) line(a, b, '108,198,217', (1 - distance / radius) * .28);
+  function dot(p,radius,opacity) {
+    ctx.fillStyle = 'rgba(' + color(p) + ',' + opacity + ')';
+    ctx.beginPath(); ctx.arc(p.x,p.y,radius,0,Math.PI*2); ctx.fill();
+  }
+  function render() {
+    if (!width || !height) return;
+    ctx.clearRect(0,0,width,height);
+    const radius = Math.min(146,Math.max(72,width/8.6));
+    for (let i=0;i<dots.length;i++) {
+      const a=dots[i];
+      for (let j=i+1;j<dots.length;j++) {
+        const b=dots[j], d=Math.hypot(a.x-b.x,a.y-b.y);
+        if(d<radius) edge(a,b,'115,202,228',(1-d/radius)*(.20+Math.min(a.r,b.r)*.064));
       }
     }
-    if (alpha > .015) {
-      const r = Math.min(208, Math.max(108, w / 5));
-      const glow = ctx.createRadialGradient(tx, ty, 0, tx, ty, r);
-      glow.addColorStop(0, 'rgba(94,246,165,' + alpha * .24 + ')');
-      glow.addColorStop(1, 'rgba(36,174,131,0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(Math.max(0, tx - r), Math.max(0, ty - r), r * 2, r * 2);
-      for (const p of points) {
-        const distance = Math.hypot(p.x - tx, p.y - ty);
-        if (distance < r) line({x:tx,y:ty}, p, p.green ? '112,248,162' : '104,207,255', (1 - distance / r) * alpha * .68, 1.25);
+    const hover=glow>.025, center={x:cx,y:cy};
+    if(hover) {
+      const range=Math.min(222,Math.max(135,width/5.6));
+      const light=ctx.createRadialGradient(cx,cy,0,cx,cy,range);
+      light.addColorStop(0,'rgba(92,231,191,'+glow*.24+')');
+      light.addColorStop(.35,'rgba(73,189,207,'+glow*.09+')');
+      light.addColorStop(1,'rgba(73,189,207,0)');
+      ctx.fillStyle=light;ctx.fillRect(cx-range,cy-range,range*2,range*2);
+      const near=dots.map(p=>({p,d:Math.hypot(p.x-cx,p.y-cy)})).filter(n=>n.d<range).sort((a,b)=>a.d-b.d).slice(0,12);
+      for(const n of near) edge(center,n.p,color(n.p),glow*(.16+.62*(1-n.d/range)),.65+n.p.r*.32);
+    }
+    for(const p of dots) dot(p,p.r,.26+p.r*.14);
+    if(hover) {
+      const ring = [0,1,2].map(i=>{
+        const angle = elapsed*.84+i*Math.PI*2/3;
+        const z = Math.sin(angle), perspective = 1/(1-z*.24);
+        return {x:cx+Math.cos(angle)*50*perspective,y:cy+(z*24+Math.cos(angle)*10)*perspective,z,r:2.6*perspective,green:i!==1};
+      });
+      for(let i=0;i<3;i++) {
+        edge(center,ring[i],color(ring[i]),(.26+(ring[i].z+1)*.23)*glow,1.1);
+        edge(ring[i],ring[(i+1)%3],'140,218,237',.52*glow,1.12);
       }
+      ring.sort((a,b)=>a.z-b.z).forEach(p=>{
+        dot(p,p.r+3,.16*glow);
+        dot(p,p.r,Math.min(1,(.66+(p.z+1)*.15)*glow+.17));
+      });
     }
-    for (const p of points) {
-      const hot = alpha * Math.max(0, 1 - Math.hypot(p.x - tx, p.y - ty) / 150);
-      ctx.fillStyle = 'rgba(' + (p.green ? '112,248,162' : '104,207,255') + ',' + (.29 + hot * .52) + ')';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r + hot * 1.6, 0, Math.PI * 2);
-      ctx.fill();
+    const level = glow>.035 ? Math.round(glow*100) : 0;
+    if (canvas.dataset.glow!==String(level)) canvas.dataset.glow=String(level);
+    if (canvas.dataset.orbitDots!==(hover?'3':'0')) canvas.dataset.orbitDots=hover?'3':'0';
+    const phase=String(Math.floor(elapsed*4));
+    if(canvas.dataset.phase!==phase) canvas.dataset.phase=phase;
+  }
+  function tick(now) {
+    frameId=0;
+    if (!drift()) return;
+    if(!last || now-last>=31) {
+      const dt=last?Math.min(.065,(now-last)/1000):1/30;
+      last=now; elapsed+=dt;
+      for(const p of dots){
+        p.x+=p.vx*dt;p.y+=p.vy*dt;
+        if(p.x<0||p.x>width){p.x=Math.min(width,Math.max(0,p.x));p.vx*=-1;}
+        if(p.y<0||p.y>height){p.y=Math.min(height,Math.max(0,p.y));p.vy*=-1;}
+      }
+      const goal=pointer?(now-lastMotion<230?1:.60):0;
+      const ease=1-Math.exp(-dt*13);
+      glow+=(goal-glow)*ease;
+      if(pointer){cx+=(pointer.x-cx)*ease;cy+=(pointer.y-cy)*ease;}
+      render();
     }
+    frameId=requestAnimationFrame(tick);
   }
-
-  function frame() {
-    raf = 0;
-    alpha = pointer ? 1 : 0;
-    if (pointer) { tx = pointer.x; ty = pointer.y; }
-    canvas.dataset.hover = pointer ? 'on' : 'off';
-    draw();
+  function reconcile() {
+    if(!drift()){
+      if(frameId)cancelAnimationFrame(frameId);
+      frameId=0; last=0; glow=0; pointer=null;
+      canvas.dataset.ambient='static'; render();
+    }else{
+      canvas.dataset.ambient='moving';
+      if(!frameId)frameId=requestAnimationFrame(tick);
+    }
+    toggle.hidden=reduce.matches;
+    toggle.textContent=paused?'Resume motion':'Pause motion';
+    toggle.setAttribute('aria-label',paused?'Resume background motion':'Pause background motion');
   }
-
-  function reset() {
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0; pointer = null;
-    frame();
-  }
-
   function resize() {
-    if (nav) {
-      const height = Math.ceil(nav.getBoundingClientRect().height) + 'px';
-      if (hero.style.getPropertyValue('--hero-nav') !== height) hero.style.setProperty('--hero-nav', height);
+    if(nav){
+      const value=Math.ceil(nav.getBoundingClientRect().height)+'px';
+      if(hero.style.getPropertyValue('--hero-nav')!==value) hero.style.setProperty('--hero-nav',value);
     }
-    const bounds = canvas.getBoundingClientRect();
-    w = bounds.width; h = bounds.height;
-    if (!w || !h) return;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    let seed = 4951;
-    const random = () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296);
-    const n = w < 700 ? 25 : N;
-    points = Array.from({length:n}, () => ({x: w * (.04 + random() * .93), y: h * (.05 + random() * .90), r: 1.3 + random() * 1.3, green: random() > .45}));
-    reset();
+    const rect=canvas.getBoundingClientRect();
+    if(!rect.width||!rect.height)return;
+    const w=Math.round(rect.width), h=Math.round(rect.height);
+    if(w===width&&h===height)return;
+    width=w;height=h;pointer=null;glow=0;
+    const dpr=Math.min(devicePixelRatio||1,1.75);
+    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const rand=()=>Math.random();
+    const count=width<700?29:Math.max(45,Math.min(78,Math.round(width/18)));
+    dots=Array.from({length:count},()=>{
+      const a=rand()*Math.PI*2, speed=4+rand()*17;
+      return {x:rand()*width,y:rand()*height,r:1+Math.pow(rand(),1.8)*2.25,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,green:rand()>.46};
+    });
+    render();
   }
-
   function hover(event) {
-    if (!fine.matches || reduce.matches || event.pointerType === 'touch') return;
-    const bounds = canvas.getBoundingClientRect();
-    pointer = {x:event.clientX - bounds.left, y:event.clientY - bounds.top};
-    if (!raf) raf = requestAnimationFrame(frame);
+    if(!drift()||!fine.matches||event.pointerType==='touch')return;
+    const bounds=canvas.getBoundingClientRect();
+    pointer={x:event.clientX-bounds.left,y:event.clientY-bounds.top};
+    if(glow<.06){cx=pointer.x;cy=pointer.y;}
+    lastMotion=performance.now();
   }
-  hero.addEventListener('pointerenter', hover, {passive:true});
-  hero.addEventListener('pointermove', hover, {passive:true});
-  hero.addEventListener('pointerleave', reset, {passive:true});
-  reduce.addEventListener('change', reset);
-  fine.addEventListener('change', reset);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
-  if (typeof ResizeObserver === 'function') {
-    const observer = new ResizeObserver(resize);
-    observer.observe(hero);
-    if (nav) observer.observe(nav);
+  hero.addEventListener('pointerenter',hover,{passive:true});
+  hero.addEventListener('pointermove',hover,{passive:true});
+  hero.addEventListener('pointerleave',()=>{pointer=null;},{passive:true});
+  toggle.addEventListener('click',()=>{paused=!paused;reconcile();});
+  reduce.addEventListener('change',reconcile);
+  fine.addEventListener('change',()=>{if(!fine.matches)pointer=null;});
+  document.addEventListener('visibilitychange',reconcile);
+  if(typeof ResizeObserver==='function'){
+    const ro=new ResizeObserver(resize);ro.observe(hero);if(nav)ro.observe(nav);
+  }else window.addEventListener('resize',resize,{passive:true});
+  if(typeof IntersectionObserver==='function'){
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;reconcile();}).observe(hero);
   }
-  else window.addEventListener('resize', resize, {passive:true});
-  resize();
+  resize();reconcile();
 })();
 </script>
 </body>
