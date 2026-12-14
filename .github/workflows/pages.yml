@@ -22,7 +22,7 @@ jobs:
         run: |
           set -eu
           mkdir -p _site
-          cp -R index.html privacy terms .nojekyll photon-icon.svg extension-*.png _site/
+          cp -R index.html privacy terms .nojekyll photon-icon.svg extension-*.png demo-*.webp preview-*.webp _site/
           test -s _site/index.html
           test -s _site/privacy/index.html
           test -s _site/terms/index.html
