@@ -73,7 +73,7 @@ main:has(>.hero)>:not(.hero){width:min(1120px,calc(100% - 2.5rem));margin-inline
 .site-nav-bar header .store-link:hover{background:#e0ecee;text-decoration:none}
 .site-nav-bar header .store-link svg{flex:none}
 .hero .hero-features{color:#eaf6fa;border-color:#668393}.hero .hero-features:hover{background:#224254}
-@media(min-width:1121px){.site-nav-bar header nav{gap:.75rem}}
+@media(min-width:1121px){.site-nav-bar header{display:grid;grid-template-columns:auto minmax(0,1fr) auto}.site-nav-bar header nav{justify-content:center;column-gap:.7rem;row-gap:0;font-size:.92rem}}
 @media(max-width:1120px){.site-nav-bar header .brand{order:0}.site-nav-bar header .store-link{order:1}.site-nav-bar header nav{order:2;width:100%}.site-nav-bar nav a{min-height:2rem}html{scroll-padding-top:8.8rem}}
 @media(max-width:480px){.site-nav-bar header .store-link{min-width:44px;padding:.3rem}.site-nav-bar header .store-link span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}html{scroll-padding-top:9.5rem}}
 </style>
