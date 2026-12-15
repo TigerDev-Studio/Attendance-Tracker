@@ -69,17 +69,17 @@ main:has(>.hero)>:not(.hero){width:min(1120px,calc(100% - 2.5rem));margin-inline
 @media(max-width:720px){.demo-gallery{grid-template-columns:1fr}}
 </style>
 <style id="chrome-store-links">
-.site-nav-bar header .store-link{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.3rem .65rem;border:1px solid var(--line);border-radius:.6rem;background:#fff;color:var(--green);white-space:nowrap;margin-inline-start:auto}
+.site-nav-bar header .store-link{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:.6rem;background:#fff;margin-inline-start:auto}
 .site-nav-bar header .store-link:hover{background:#e0ecee;text-decoration:none}
 .site-nav-bar header .store-link svg{flex:none}
 .hero .hero-features{color:#eaf6fa;border-color:#668393}.hero .hero-features:hover{background:#224254}
 @media(min-width:1121px){.site-nav-bar header{display:grid;grid-template-columns:auto minmax(0,1fr) auto}.site-nav-bar header nav{justify-content:center;column-gap:.7rem;row-gap:0;font-size:.92rem}}
 @media(max-width:1120px){.site-nav-bar header .brand{order:0}.site-nav-bar header .store-link{order:1}.site-nav-bar header nav{order:2;width:100%}.site-nav-bar nav a{min-height:2rem}html{scroll-padding-top:8.8rem}}
-@media(max-width:480px){.site-nav-bar header .store-link{min-width:44px;padding:.3rem}.site-nav-bar header .store-link span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}html{scroll-padding-top:9.5rem}}
+@media(max-width:480px){html{scroll-padding-top:9.5rem}}
 </style>
 </head>
 <body>
-<div class="site-nav-bar"><header><a href="#" class="brand"><img class="photon-site-mark" src="./photon-icon.svg" width="34" height="34" alt="">Attendance Tracker</a><nav aria-label="Page sections"><a href="#features">Features</a><a href="#watch-demo">Watch Demo</a><a href="#screenshots">Screenshots</a><a href="#shortcuts">Shortcuts</a><a href="#sign-in">Sign-in</a><a href="./privacy/">Privacy</a><a href="#whats-new">What’s New</a><a href="#support">Support</a></nav><a class="store-link" href="https://chromewebstore.google.com/detail/fcabjbhpaikpmiebdicecfphdeiddkli?utm_source=item-share-cb" title="Attendance Tracker on the Chrome Web Store"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h3a1 1 0 0 1 1 1v3h1a2 2 0 1 1 0 4h-1v6a1 1 0 0 1-1 1h-4v-1a2.5 2.5 0 0 0-5 0v1H5a1 1 0 0 1-1-1v-4h1a2 2 0 1 0 0-4H4V5a1 1 0 0 1 1-1h4a2.5 2.5 0 0 1 5 0Z"/></svg><span>Chrome Web Store</span></a></header></div>
+<div class="site-nav-bar"><header><a href="#" class="brand"><img class="photon-site-mark" src="./photon-icon.svg" width="34" height="34" alt="">Attendance Tracker</a><nav aria-label="Page sections"><a href="#features">Features</a><a href="#watch-demo">Watch Demo</a><a href="#screenshots">Screenshots</a><a href="#shortcuts">Shortcuts</a><a href="#sign-in">Sign-in</a><a href="./privacy/">Privacy</a><a href="#whats-new">What’s New</a><a href="#support">Support</a></nav><a class="store-link" href="https://chromewebstore.google.com/detail/fcabjbhpaikpmiebdicecfphdeiddkli?utm_source=item-share-cb" aria-label="Open Attendance Tracker in the Chrome Web Store"><svg class="chrome-logo" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="#fbbc04"/><path fill="#ea4335" d="M12 1a11 11 0 0 1 9.526 5.5H12a5.5 5.5 0 0 0-4.763 8.25L2.474 6.5A11 11 0 0 1 12 1Z"/><path fill="#34a853" d="M12 1a11 11 0 0 1 9.526 5.5H12a5.5 5.5 0 0 0-4.763 8.25L2.474 6.5A11 11 0 0 1 12 1Z" transform="rotate(240 12 12)"/><circle cx="12" cy="12" r="5.5" fill="#fff"/><circle cx="12" cy="12" r="4.5" fill="#4285f4"/></svg></a></header></div>
 <main>
 <section class="hero" aria-labelledby="title">
 <canvas class="hero-mesh" aria-hidden="true"></canvas>
